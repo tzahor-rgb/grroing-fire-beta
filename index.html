@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>:: Growing Fire :: Pokemon FireRed Romhack ::</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background-color:#0a0a0a;background-image:repeating-linear-gradient(0deg,transparent,transparent 1px,rgba(255,80,0,0.03) 1px,rgba(255,80,0,0.03) 2px),repeating-linear-gradient(90deg,transparent,transparent 1px,rgba(255,80,0,0.03) 1px,rgba(255,80,0,0.03) 2px);background-size:20px 20px;font-family:Tahoma,Verdana,Arial,sans-serif;font-size:12px;color:#ccc;min-height:100vh;padding-bottom:80px;}
+.top-banner{background:#000;border-bottom:2px solid #ff5500;border-top:2px solid #ff5500;padding:3px 0;overflow:hidden;white-space:nowrap;}
+.marquee-inner{display:inline-block;animation:marquee 22s linear infinite;font-family:'Press Start 2P',monospace;font-size:8px;color:#ff5500;letter-spacing:2px;padding-left:100%;}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+header{background:#000;border-bottom:3px double #ff5500;padding:10px 14px 8px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all 0.3s;}
+header:hover{background:#0a0500;border-bottom-color:#ff7722;}
+.site-title{font-family:'Press Start 2P',monospace;font-size:20px;color:#ff5500;text-shadow:2px 2px 0 #800000,0 0 20px rgba(255,85,0,0.5);line-height:1.2;letter-spacing:2px;}
+.site-title span{color:#ffcc00;}
+.header-tagline{font-family:'VT323',monospace;font-size:16px;color:#888;letter-spacing:1px;}
+.header-badge{margin-left:auto;text-align:right;}
+.header-badge .bl{font-family:'Press Start 2P',monospace;font-size:7px;color:#444;letter-spacing:1px;line-height:2;}
+.header-badge .bl span{color:#ff5500;}
+.layout{display:flex;align-items:flex-start;min-height:calc(100vh - 120px);}
+.sidebar{width:148px;flex-shrink:0;background:#050505;border-right:2px solid #2a1a00;min-height:calc(100vh - 120px);padding:10px 8px;}
+.sidebar-section{margin-bottom:14px;}
+.sidebar-label{font-family:'Press Start 2P',monospace;font-size:6px;color:#555;letter-spacing:2px;border-bottom:1px solid #1a1a00;padding-bottom:4px;margin-bottom:6px;}
+.nav-btn{display:block;width:100%;margin-bottom:4px;padding:6px 8px;font-family:'Press Start 2P',monospace;font-size:7px;letter-spacing:0.5px;cursor:pointer;border:none;text-align:left;position:relative;line-height:1.4;color:#ddd;background:linear-gradient(180deg,#2a2a2a 0%,#1a1a1a 50%,#222 100%);border-top:1px solid #555;border-left:1px solid #555;border-right:1px solid #111;border-bottom:1px solid #111;}
+.nav-btn:hover{background:linear-gradient(180deg,#3a2000 0%,#2a1500 50%,#321800 100%);border-top-color:#ff5500;border-left-color:#ff5500;border-right-color:#441100;border-bottom-color:#441100;color:#ff9944;}
+.nav-btn.active{background:linear-gradient(180deg,#1a0a00 0%,#2a1200 50%,#1a0a00 100%);border-top-color:#221100;border-left-color:#221100;border-right-color:#ff5500;border-bottom-color:#ff5500;color:#ff5500;}
+.nav-btn::before{content:'▶ ';color:#444;font-size:6px;}
+.nav-btn.active::before,.nav-btn:hover::before{color:#ff5500;}
+.sidebar-box{background:#0d0d0d;border:1px solid #222;border-top:1px solid #333;padding:7px;margin-bottom:8px;text-align:center;}
+.sidebar-box .box-title{font-family:'Press Start 2P',monospace;font-size:6px;color:#ff5500;letter-spacing:1px;margin-bottom:5px;}
+.hit-counter{font-family:'VT323',monospace;font-size:22px;color:#00ff88;letter-spacing:3px;text-shadow:0 0 8px rgba(0,255,136,0.5);}
+.sidebar-box p{font-size:10px;color:#555;line-height:1.5;}
+.chat-box-container{display:flex;flex-direction:column;gap:8px;min-height:150px;}
+.chat-messages{flex:1;overflow-y:auto;border:1px solid #1a1a1a;background:#000;padding:8px;font-family:'VT323',monospace;font-size:11px;color:#888;display:flex;flex-direction:column;}
+.chat-message{margin-bottom:4px;padding:4px;border-bottom:1px solid #1a1a1a;line-height:1.4;}
+.chat-message-user{color:#ff5500;font-weight:bold;display:inline;}
+.chat-message-text{color:#aaa;display:inline;margin-left:4px;}
+.chat-input-wrapper{display:flex;gap:6px;}
+.chat-input{flex:1;padding:8px;font-family:'VT323',monospace;font-size:11px;background:#1a1a1a;border:1px solid #333;color:#aaa;outline:none;}
+.chat-input:focus{border-color:#ff5500;color:#fff;}
+.chat-input::placeholder{color:#555;}
+.chat-send{padding:8px 16px;font-family:'Press Start 2P',monospace;font-size:7px;background:linear-gradient(180deg,#2a2a2a 0%,#1a1a1a 100%);color:#ff9944;border:1px solid #444;cursor:pointer;letter-spacing:0.5px;white-space:nowrap;}
+.chat-send:hover{background:linear-gradient(180deg,#3a2000 0%,#2a1500 100%);border-color:#ff5500;}
+.chat-reset-btn{padding:4px 8px;margin-left:8px;font-family:'VT323',monospace;font-size:12px;background:transparent;color:#ff9944;border:1px solid #ff9944;cursor:pointer;border-radius:3px;transition:all 0.3s;}
+.chat-reset-btn:hover:not(:disabled){background:#ff5500;color:#000;border-color:#ff5500;}
+.chat-reset-btn:disabled{opacity:0.5;cursor:not-allowed;color:#666;}
+.live-chat-section{background:linear-gradient(180deg,#0a0a0a 0%,#000 100%);border-bottom:2px solid #2a1400;padding:8px 16px;}
+.chat-container{display:flex;gap:8px;align-items:center;max-width:100%;}
+.chat-header{font-family:'Press Start 2P',monospace;font-size:8px;color:#ff9944;letter-spacing:1px;white-space:nowrap;}
+.name-picker-modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.8);justify-content:center;align-items:center;z-index:1000;}
+.name-picker-modal.active{display:flex;}
+.name-picker-box{background:#0d0d0d;border:2px solid #2a1400;padding:20px;text-align:center;max-width:300px;}
+.name-picker-title{font-family:'Press Start 2P',monospace;font-size:12px;color:#ff5500;margin-bottom:15px;letter-spacing:1px;}
+.name-picker-input{width:100%;padding:8px;font-family:'VT323',monospace;font-size:12px;background:#1a1a1a;border:1px solid #ff5500;color:#fff;outline:none;margin-bottom:15px;box-sizing:border-box;}
+.name-picker-btn{padding:8px 16px;font-family:'Press Start 2P',monospace;font-size:8px;background:linear-gradient(180deg,#ff6600 0%,#cc3300 100%);color:#fff;border:1px solid #ff5500;cursor:pointer;letter-spacing:1px;}
+.name-picker-btn:hover{background:linear-gradient(180deg,#ff8800 0%,#dd4400 100%);}
+.spoiler-alert-modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.95);display:flex;justify-content:center;align-items:center;z-index:999;}
+.spoiler-alert-box{background:#000;border:3px solid #ff5500;padding:40px;text-align:center;max-width:500px;}
+.spoiler-alert-title{font-family:'Press Start 2P',monospace;font-size:28px;color:#ff5500;margin-bottom:20px;letter-spacing:2px;text-shadow:0 0 20px rgba(255,85,0,0.6);}
+.spoiler-alert-text{font-family:'VT323',monospace;font-size:16px;color:#ccc;margin-bottom:30px;line-height:1.6;}
+.spoiler-alert-buttons{display:flex;gap:20px;justify-content:center;}
+.spoiler-btn{padding:12px 24px;font-family:'Press Start 2P',monospace;font-size:10px;border:2px solid #ff5500;cursor:pointer;letter-spacing:1px;transition:all 0.3s;}
+.spoiler-cancel{background:#1a0a00;color:#ff5500;}
+.spoiler-cancel:hover{background:#ff5500;color:#000;}
+.spoiler-proceed{background:#ff5500;color:#000;}
+.spoiler-proceed:hover{background:#ff7722;color:#000;border-color:#ff7722;}
+.slideshow-container{padding:40px;text-align:center;}
+.slide-content{margin-bottom:40px;min-height:400px;display:flex;flex-direction:column;justify-content:center;}
+.slide-act-number{font-family:'VT323',monospace;font-size:13px;color:#666;letter-spacing:1px;margin-bottom:15px;}
+.slide-act-title{font-family:'Press Start 2P',monospace;font-size:32px;color:#ff5500;text-shadow:0 0 20px rgba(255,85,0,0.4);letter-spacing:2px;margin-bottom:30px;line-height:1.2;}
+.slide-act-text{font-family:'VT323',monospace;font-size:16px;color:#aaa;line-height:1.8;max-width:800px;margin:0 auto;}
+.slide-nav{display:flex;justify-content:center;align-items:center;gap:30px;margin-top:40px;}
+.slide-btn{padding:10px 20px;font-family:'Press Start 2P',monospace;font-size:16px;background:linear-gradient(180deg,#2a2a2a 0%,#1a1a1a 100%);color:#ff9944;border:2px solid #ff5500;cursor:pointer;transition:all 0.3s;}
+.slide-btn:hover{background:linear-gradient(180deg,#3a2000 0%,#2a1500 100%);border-color:#ff7722;}
+.slide-counter{font-family:'Press Start 2P',monospace;font-size:12px;color:#666;min-width:100px;}
+.status-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#00ff44;box-shadow:0 0 6px #00ff44;margin-right:4px;animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.content{flex:1;padding:0;min-width:0;}
+.page{display:none;padding:14px;}
+.page.active{display:block;}
+.home-hero{background:#000;border:2px solid #2a1400;border-top:3px solid #ff5500;margin-bottom:12px;padding:30px 20px;text-align:center;position:relative;overflow:hidden;}
+.home-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 50%,rgba(255,60,0,0.06) 0%,transparent 70%);pointer-events:none;}
+.home-hero h1{font-family:'Press Start 2P',monospace;font-size:clamp(22px,4vw,40px);color:#ff5500;text-shadow:3px 3px 0 #660000,0 0 30px rgba(255,85,0,0.4);letter-spacing:4px;margin-bottom:8px;line-height:1.3;}
+.home-hero h1 em{color:#ffcc00;font-style:normal;}
+.home-hero .tagline{font-family:'VT323',monospace;font-size:20px;color:#888;letter-spacing:3px;margin-bottom:16px;}
+.flame-divider{height:2px;background:linear-gradient(90deg,transparent,#ff5500,#ffcc00,#ff5500,transparent);margin:14px auto;width:80%;}
+.home-hero .hero-desc{font-family:'VT323',monospace;font-size:17px;color:#aaa;max-width:500px;margin:0 auto 20px;line-height:1.5;}
+.home-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.home-btn{font-family:'Press Start 2P',monospace;font-size:8px;padding:10px 18px;cursor:pointer;letter-spacing:1px;border:none;}
+.home-btn-main{background:linear-gradient(180deg,#ff6600 0%,#cc3300 100%);color:#fff;border-top:2px solid #ff9944;border-left:2px solid #ff9944;border-right:2px solid #661100;border-bottom:2px solid #661100;text-shadow:1px 1px 0 #440000;}
+.home-btn-main:hover{background:linear-gradient(180deg,#ff8800 0%,#dd4400 100%);}
+.home-btn-alt{background:linear-gradient(180deg,#222 0%,#111 100%);color:#ff9944;border-top:2px solid #555;border-left:2px solid #555;border-right:2px solid #111;border-bottom:2px solid #111;}
+.home-btn-alt:hover{background:linear-gradient(180deg,#2a1a00 0%,#1a0e00 100%);}
+.home-boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:12px;}
+.info-box{background:#0a0a0a;border:1px solid #222;border-top:2px solid #ff5500;}
+.info-box-title{background:linear-gradient(180deg,#1a0800 0%,#0d0400 100%);border-bottom:1px solid #2a1400;padding:5px 8px;font-family:'Press Start 2P',monospace;font-size:7px;color:#ff9944;letter-spacing:1px;}
+.info-box-body{padding:8px;font-family:'VT323',monospace;font-size:15px;color:#aaa;line-height:1.5;}
+.info-box-body strong{color:#ff9944;}
+.page-title-bar{background:linear-gradient(180deg,#1a0800 0%,#0d0400 100%);border:1px solid #2a1400;border-left:4px solid #ff5500;padding:8px 12px;margin-bottom:10px;display:flex;align-items:baseline;gap:12px;}
+.page-title-bar h1{font-family:'Press Start 2P',monospace;font-size:12px;color:#ff9944;letter-spacing:1px;}
+.page-title-bar .eyebrow{font-family:'Press Start 2P',monospace;font-size:7px;color:#555;letter-spacing:2px;}
+.content-box{background:#080808;border:1px solid #1a1a1a;border-top:2px solid #2a1400;margin-bottom:10px;}
+.content-box-header{background:linear-gradient(180deg,#111 0%,#0a0a0a 100%);border-bottom:1px solid #1a1a1a;padding:5px 10px;font-family:'Press Start 2P',monospace;font-size:7px;color:#ff5500;letter-spacing:1px;}
+.content-box-body{padding:10px 12px;font-family:'VT323',monospace;font-size:16px;line-height:1.6;color:#aaa;}
+.content-box-body p{margin-bottom:8px;}
+.content-box-body strong{color:#ff9944;}
+.content-box-body em{color:#888;font-style:italic;}
+.retro-quote{border:1px dashed #2a1400;border-left:3px solid #ff5500;background:#050505;padding:8px 12px;margin:10px 0;font-family:'VT323',monospace;font-size:17px;color:#888;font-style:italic;}
+.retro-quote cite{display:block;font-family:'Press Start 2P',monospace;font-size:6px;color:#444;font-style:normal;margin-top:4px;}
+.retro-hr{border:none;height:1px;background:linear-gradient(90deg,transparent,#2a1400,#ff5500,#2a1400,transparent);margin:10px 0;}
+.chapter-table{width:100%;border-collapse:collapse;margin-bottom:10px;font-family:'VT323',monospace;font-size:15px;}
+.chapter-table th{background:#1a0800;border:1px solid #2a1400;padding:5px 8px;font-family:'Press Start 2P',monospace;font-size:7px;color:#ff9944;letter-spacing:1px;text-align:left;}
+.chapter-table td{border:1px solid #161616;padding:6px 8px;vertical-align:top;color:#aaa;}
+.chapter-table tr:hover td{background:#0d0800;}
+.chapter-table td:first-child{color:#ff5500;font-family:'Press Start 2P',monospace;font-size:7px;white-space:nowrap;width:70px;}
+.chapter-table td:nth-child(2){color:#ffcc00;font-size:15px;width:130px;}
+.dex-table{width:100%;border-collapse:collapse;font-family:'VT323',monospace;font-size:15px;}
+.dex-table th{background:#0d0d0d;border:1px solid #222;padding:4px 8px;font-family:'Press Start 2P',monospace;font-size:7px;color:#888;text-align:left;}
+.dex-table td{border:1px solid #161616;padding:6px 8px;vertical-align:top;}
+.dex-table tr:hover td{background:#0a0500;}
+.dex-num{color:#444;font-family:'Press Start 2P',monospace;font-size:8px;}
+.dex-name{color:#ffcc00;font-size:16px;}
+.type-pill{font-family:'Press Start 2P',monospace;font-size:6px;padding:2px 6px;display:inline-block;margin-right:4px;border:1px solid transparent;}
+.type-fire{background:#2a0a00;color:#ff6644;border-color:#441400;}
+.type-water{background:#00102a;color:#4488ff;border-color:#001444;}
+.type-grass{background:#001a08;color:#44cc66;border-color:#004414;}
+.type-dark{background:#111108;color:#887755;border-color:#222210;}
+.cl-entry{border-left:3px solid #2a1400;padding-left:12px;margin-bottom:14px;position:relative;}
+.cl-entry::before{content:'■';position:absolute;left:-9px;top:0;color:#ff5500;font-size:10px;}
+.cl-ver{font-family:'Press Start 2P',monospace;font-size:8px;color:#ff5500;letter-spacing:1px;}
+.cl-date{color:#444;font-size:12px;margin-left:8px;font-family:'VT323',monospace;}
+.cl-title{font-family:'Press Start 2P',monospace;font-size:8px;color:#ffcc00;margin:5px 0;}
+.cl-list{font-family:'VT323',monospace;font-size:15px;color:#999;list-style:none;padding:0;}
+.cl-list li::before{content:'>> ';color:#ff5500;}
+.cl-list li{padding:2px 0;}
+.tag{font-family:'Press Start 2P',monospace;font-size:6px;padding:1px 5px;border:1px solid;margin-right:4px;}
+.tag-new{color:#44cc66;border-color:#226633;background:#001a08;}
+.tag-fix{color:#ff9944;border-color:#663300;background:#1a0800;}
+.tag-bal{color:#8866ff;border-color:#440088;background:#0d0028;}
+.dl-main{background:#050505;border:2px solid #2a1400;border-top:3px solid #ff5500;padding:20px;text-align:center;margin-bottom:12px;}
+.dl-main h2{font-family:'Press Start 2P',monospace;font-size:14px;color:#ff9944;margin-bottom:6px;letter-spacing:2px;}
+.dl-ver{font-family:'Press Start 2P',monospace;font-size:7px;color:#ff5500;letter-spacing:2px;display:block;margin-bottom:12px;}
+.dl-btn{font-family:'Press Start 2P',monospace;font-size:9px;background:linear-gradient(180deg,#ff6600 0%,#aa2200 100%);color:#fff;border-top:2px solid #ff9944;border-left:2px solid #ff9944;border-right:2px solid #551100;border-bottom:2px solid #551100;padding:12px 24px;cursor:pointer;letter-spacing:1px;text-shadow:1px 1px 0 #330000;}
+.dl-btn:hover{background:linear-gradient(180deg,#ff8800 0%,#cc3300 100%);}
+.req-box{background:#050505;border:1px solid #1a1a1a;padding:10px 12px;}
+.req-box h3{font-family:'Press Start 2P',monospace;font-size:7px;color:#ffcc00;letter-spacing:1px;margin-bottom:8px;border-bottom:1px solid #1a1a1a;padding-bottom:5px;}
+.req-box ul{list-style:none;font-family:'VT323',monospace;font-size:15px;color:#888;}
+.req-box ul li::before{content:'> ';color:#ff5500;}
+.req-box ul li{padding:2px 0;}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:4px;}
+.gal-item{background:#0a0a0a;border:1px solid #222;border-top:2px solid #2a1400;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;font-family:'Press Start 2P',monospace;font-size:6px;color:#333;text-align:center;padding:8px;line-height:1.8;cursor:pointer;}
+.gal-item:hover{border-top-color:#ff5500;color:#666;background:#0d0800;}
+.cred-table{width:100%;border-collapse:collapse;font-family:'VT323',monospace;font-size:15px;}
+.cred-table td{border:1px solid #111;padding:4px 8px;}
+.cred-table tr:hover td{background:#0a0500;}
+.cred-table td:first-child{color:#ffcc00;width:180px;}
+.cred-table td:last-child{color:#888;}
+.footer{text-align:center;padding:14px;font-family:'Press Start 2P',monospace;font-size:6px;color:#2a2a2a;letter-spacing:1px;line-height:2.5;border-top:1px solid #111;margin-top:10px;}
+.footer span{color:#ff5500;}
+.player{position:fixed;bottom:0;left:0;right:0;z-index:200;background:#000;border-top:2px solid #ff5500;padding:0 12px;height:68px;display:flex;align-items:center;gap:12px;}
+.player-winamp{background:linear-gradient(180deg,#1a0a00 0%,#0d0500 100%);border:1px solid #2a1400;padding:4px 8px;font-family:'Press Start 2P',monospace;font-size:7px;color:#ff5500;letter-spacing:1px;flex-shrink:0;}
+.player-display{background:#000;border:1px solid #1a1400;border-top:1px solid #2a1400;padding:4px 10px;flex:1;min-width:0;overflow:hidden;}
+.player-track-title{font-family:'VT323',monospace;font-size:16px;color:#ff6600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 8px rgba(255,100,0,0.4);}
+.player-track-sub{font-family:'Press Start 2P',monospace;font-size:6px;color:#444;letter-spacing:1px;}
+.player-controls{display:flex;align-items:center;gap:4px;flex-shrink:0;}
+.pctrl{font-family:'Press Start 2P',monospace;font-size:8px;background:linear-gradient(180deg,#222 0%,#111 100%);border-top:1px solid #444;border-left:1px solid #444;border-right:1px solid #111;border-bottom:1px solid #111;color:#ccc;padding:5px 7px;cursor:pointer;min-width:28px;text-align:center;}
+.pctrl:hover{background:linear-gradient(180deg,#2a1400 0%,#1a0a00 100%);color:#ff9944;border-top-color:#ff5500;}
+.pctrl.play-active{background:linear-gradient(180deg,#1a0800 0%,#0d0400 100%);color:#ff5500;}
+.progress-wrap{flex:2;min-width:100px;max-width:240px;}
+.retro-progress{height:8px;background:#0a0a0a;border:1px solid #1a1400;cursor:pointer;position:relative;margin-bottom:4px;}
+.retro-fill{height:100%;background:linear-gradient(90deg,#ff5500,#ffcc00);width:35%;transition:width 0.2s;}
+.time-row{display:flex;justify-content:space-between;font-family:'Press Start 2P',monospace;font-size:6px;color:#333;}
+.vol-wrap{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.vol-wrap span{font-family:'Press Start 2P',monospace;font-size:6px;color:#444;}
+.retro-vol{width:60px;height:8px;background:#0a0a0a;border:1px solid #1a1400;cursor:pointer;}
+.retro-vol-fill{height:100%;background:#2a1400;width:70%;}
+.pl-popup{display:none;position:fixed;bottom:68px;right:0;width:260px;background:#000;border:1px solid #2a1400;border-bottom:none;z-index:199;}
+.pl-popup.open{display:block;}
+.pl-header{background:linear-gradient(180deg,#1a0800 0%,#0d0400 100%);border-bottom:1px solid #2a1400;padding:5px 10px;font-family:'Press Start 2P',monospace;font-size:7px;color:#ff9944;letter-spacing:1px;}
+.pl-row{display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid #0d0d0d;cursor:pointer;}
+.pl-row:hover{background:#0d0500;}
+.pl-row.active{background:#0d0500;}
+.pl-n{font-family:'Press Start 2P',monospace;font-size:7px;color:#333;width:18px;}
+.pl-row.active .pl-n{color:#ff5500;}
+.pl-t{flex:1;font-family:'VT323',monospace;font-size:15px;color:#999;}
+.pl-row.active .pl-t{color:#ff6600;}
+.pl-d{font-family:'Press Start 2P',monospace;font-size:6px;color:#333;}
+.pl-toggle-btn{font-family:'Press Start 2P',monospace;font-size:6px;background:linear-gradient(180deg,#1a1a1a 0%,#111 100%);border-top:1px solid #333;border-left:1px solid #333;border-right:1px solid #111;border-bottom:1px solid #111;color:#888;padding:5px 8px;cursor:pointer;letter-spacing:1px;flex-shrink:0;}
+.pl-toggle-btn:hover{color:#ff9944;}
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:#000;}
+::-webkit-scrollbar-thumb{background:#2a1400;}
+@media(max-width:600px){.sidebar{width:100px;}.nav-btn{font-size:6px;padding:5px;}.progress-wrap,.vol-wrap{display:none;}}
+</style>
+</head>
+<body>
+<div class="top-banner"><div class="marquee-inner">★ GROWING FIRE v1.0 NOW AVAILABLE ★ FULL KANTO + JOHTO CAMPAIGN ★ GEN 2 POKEMON ★ NEW STORY ★ DOWNLOAD NOW ★ POKEMON FIRERED ROMHACK ★ GROWING FIRE v1.0 ★ FULL KANTO + JOHTO ★ GEN I + GEN II POKEMON ★ NEW RIVALS ★ EXPANDED LORE ★</div></div>
+<header onclick="showPage('home', null)">
+  <div><div class="site-title">GROWING <span>FIRE</span></div><div class="header-tagline">::: a pokemon firered romhack :::</div></div>
+  <div class="header-badge"><div class="bl"><span>VERSION</span> 1.0.0</div><div class="bl">KANTO <span>+</span> JOHTO</div><div class="bl">GEN I <span>+</span> GEN II</div></div>
+</header>
+<div class="layout">
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">NAVIGATE</div>
+      <button class="nav-btn active" onclick="showPage('mechanics',this)">MECHANICS</button>
+      <button class="nav-btn" onclick="showPage('storyline',this)">STORY LINE</button>
+      <button class="nav-btn" onclick="showPage('pokedex',this)">POKEDEX</button>
+      <button class="nav-btn" onclick="showPage('zeno',this)">ZENO</button>
+      <button class="nav-btn" onclick="showPage('kanto-gyms',this)">KANTOS' GYMS</button>
+      <button class="nav-btn" onclick="showPage('indigo-league',this)">INDIGO LEAGUE</button>
+      <button class="nav-btn" onclick="showPage('johto-arrival',this)">JOHTO ARRIVAL</button>
+      <button class="nav-btn" onclick="showPage('johto-gyms',this)">JOHTO'S GYMS</button>
+      <button class="nav-btn" onclick="showPage('rematches',this)">REMATCHES</button>
+      <button class="nav-btn" onclick="showPage('postgame',this)">POST GAME</button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">STATUS</div>
+      <div class="sidebar-box"><div class="box-title">VERSION</div><div style="font-family:'Press Start 2P',monospace;font-size:9px;color:#ff5500;">v1.0.0</div><div style="font-family:'VT323',monospace;font-size:13px;color:#555;margin-top:3px;">STABLE</div></div>
+      <div class="sidebar-box"><div class="box-title">VISITORS</div><div class="hit-counter" id="hit-counter">004721</div></div>
+      <div class="sidebar-box"><div class="box-title">ONLINE NOW</div><div style="font-family:'VT323',monospace;font-size:14px;color:#888;"><span class="status-dot"></span>site is live</div></div>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- HOME -->
+    <div id="page-home" class="page active">
+      <div class="home-hero">
+        <h1>GROWING <em>FIRE</em></h1>
+        <div class="tagline">:: from kanto · to johto · to legend ::</div>
+        <div class="flame-divider"></div>
+        <p class="hero-desc">made by tazzor<br>hope U enjoy it</p>
+        <div class="home-btns">
+          <button class="home-btn home-btn-main" onclick="showPage('download',document.querySelectorAll('.nav-btn')[8])">[ DOWNLOAD v1.0 ]</button>
+          <button class="home-btn home-btn-alt" onclick="showPage('patcher',document.querySelectorAll('.nav-btn')[6])">[ PATCHER ]</button>
+          <button class="home-btn home-btn-alt" onclick="showPage('connect us',document.querySelectorAll('.nav-btn')[1])">[ CONNECT US ]</button>
+        </div>
+      </div>
+      <div class="content-box"><div class="content-box-header">:: LIVE CHAT <button class="chat-reset-btn" id="chat-reset-btn" title="Reset your name (once per 24 hours)">Username Change</button></div>
+      <div class="chat-box-container">
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="chat-input-wrapper">
+          <input type="text" class="chat-input" id="chat-input" placeholder="say something..." maxlength="100">
+          <button class="chat-send" id="chat-send">send</button>
+        </div>
+      </div>
+      </div>
+      <div class="home-boxes">
+        <div class="info-box"><div class="info-box-title">ABOUT THE HACK</div><div class="info-box-body">Growing Fire is a complete story romhack for Pokemon FireRed. After finishing Kanto, a whole new adventure opens up in <strong>Johto</strong> with Gen 2 Pokemon and an original narrative.</div></div>
+        <div class="info-box"><div class="info-box-title">FEATURES</div><div class="info-box-body"><strong>&gt; </strong>Full Kanto + Johto campaign<br><strong>&gt; </strong>Gen I + Gen II Pokemon<br><strong>&gt; </strong>New rivals &amp; characters<br><strong>&gt; </strong>Expanded lore &amp; story<br><strong>&gt; </strong>Custom music tracks</div></div>
+        <div class="info-box"><div class="info-box-title">LATEST NEWS</div><div class="info-box-body"><strong>v1.0.0 RELEASED!</strong><br>Full Kanto and Johto campaigns complete. Download the UPS patch and apply to a clean FireRed ROM.<br><em>See changelog for details.</em></div></div>
+      </div>
+      <div class="content-box"><div class="content-box-header">:: DEVELOPER NOTE</div><div class="content-box-body"><p>Welcome to the official Growing Fire website. This hack has been in development for a while and I'm really proud of how it turned out. If you find any bugs please let me know. Hope you enjoy the story — especially the Johto half, which is where things get weird in a good way.</p><p><em>— The Developer</em></p></div></div>
+    </div>
+
+    <!-- MECHANICS CHANGES -->
+    <div id="page-mechanics" class="page">
+      <div class="page-title-bar"><span class="eyebrow">[ GAMEPLAY ]</span><h1> MECHANICS CHANGES</h1></div>
+      <div class="content-box"><div class="content-box-header">:: CHANGES TO THE GAME</div><div class="content-box-body"><p>Content for Main Mechanics Changes goes here.</p></div></div>
+    </div>
+
+    <!-- STORY LINE CHANGES -->
+    <div id="page-storyline" class="page">
+      <div id="spoiler-alert-modal" class="spoiler-alert-modal">
+        <div class="spoiler-alert-box">
+          <div class="spoiler-alert-title">⚠️ SPOILER ALERT ⚠️</div>
+          <div class="spoiler-alert-text">BEWARE: This page contains major story spoilers for Growing Fire. Proceed only if you want to know about the plot!</div>
+          <div class="spoiler-alert-buttons">
+            <button class="spoiler-btn spoiler-cancel" onclick="showPage('home', null)">TURN BACK</button>
+            <button class="spoiler-btn spoiler-proceed" id="spoiler-proceed-btn">PROCEED</button>
+          </div>
+        </div>
+      </div>
+      <div class="slideshow-container" id="story-slideshow" style="display:none;">
+        <div class="slide-content">
+          <div class="slide-act-number" id="slide-act-num">ACT 01</div>
+          <div class="slide-act-title" id="slide-act-title">The Severance</div>
+          <div class="slide-act-text" id="slide-act-text">storyActs[I].text</div>
+        </div>
+        <div class="slide-nav">
+          <button class="slide-btn slide-prev" id="slide-prev">◀</button>
+          <div class="slide-counter"><span id="slide-index">1</span> / <span id="slide-total">1</span></div>
+          <button class="slide-btn slide-next" id="slide-next">▶</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ZENO (RIVAL NO.1) -->
+    <div id="page-zeno" class="page">
+      <div class="page-title-bar"><span class="eyebrow">[ CHARACTER ]</span><h1>ZENO (RIVAL NO.1)</h1></div>
+      <div class="content-box"><div class="content-box-header">:: CHARACTER PROFILE</div><div class="content-box-body"><p>Content for Zeno goes here.</p></div></div>
+    </div>
+
+    <!-- KANTOS' GYMS -->
+    <div id="page-kanto-gyms" class="page">
+      <div class="page-title-bar"><span class="eyebrow">[ GYM LEADERS ]</span><h1>KANTOS' GYMS</h1></div>
+      <div class="content-box"><div class="content-box-header">:: GYM INFORMATION</div><div class="content-box-body"><p>Content for Kanto's Gyms goes here.</p></div></div>
+    </div>
+
+    <!-- INDIGO LEAGUE -->
+    <div id="page-indigo-league" class="page">
+      <div class="page-title-bar"><span class="eyebrow">[ ENDGAME ]</span><h1>INDIGO LEAGUE</h1></div>
+      <div class="content-box"><div class="content-box-header">:: ELITE FOUR & CHAMPION</div><div class="content-box-body"><p>Content for Indigo League goes here.</p></div></div>
+    </div>
+
+    <!-- JOHTO ARRIVAL -->
+    <div id="page-johto-arrival" class="page">
+      <div class="page-title-bar"><span class="eyebrow">[ ACT TWO ]</span><h1>JOHTO ARRIVAL</h1></div>
+      <div class="content-box"><div class="content-box-header">:: THE CROSSING</div><div class="content-box-body"><p>Content for Johto Arrival goes here.</p></div></div>
+    </div>
+
+    <!-- POKEDEX -->
+    <div id="page-pokedex" class="page">
+      <div class="page-title-bar"><span class="eyebrow">[ POKEDEX ]</span><h1>POKEDEX</h1></div>
+      <div class="content-box"><div class="content-box-header">:: POKEDEX ENTRIES</div><div class="content-box-body"><p>Content for Pokedex goes here.</p></div></div>
+    </div>
+
+    <!-- JOHTO'S GYMS -->
+    <div id="page-johto-gyms" class="page">
+      <div class="page-title-bar"><span class="eyebrow">[ GYM LEADERS ]</span><h1>JOHTO'S GYMS</h1></div>
+      <div class="content-box"><div class="content-box-header">:: GYM INFORMATION</div><div class="content-box-body"><p>Content for Johto's Gyms goes here.</p></div></div>
+    </div>
+
+    <!-- REMATCHES -->
+    <div id="page-rematches" class="page">
+      <div class="page-title-bar"><span class="eyebrow">[ CHALLENGES ]</span><h1>REMATCHES</h1></div>
+      <div class="content-box"><div class="content-box-header">:: REMATCH BATTLES</div><div class="content-box-body"><p>Content for Rematches goes here.</p></div></div>
+    </div>
+
+    <!-- POST GAME -->
+    <div id="page-postgame" class="page">
+      <div class="page-title-bar"><span class="eyebrow">[ ENDGAME ]</span><h1>POST GAME</h1></div>
+      <div class="content-box"><div class="content-box-header">:: AFTER THE ENDING</div><div class="content-box-body"><p>Content for Post Game goes here.</p></div></div>
+    </div>
+
+    <!-- GALLERY -->
+    <div id="page-gallery" class="page">
+      <div class="page-title-bar"><span class="eyebrow">[ SCREENSHOTS ]</span><h1>GALLERY</h1></div>
+      <div class="content-box"><div class="content-box-header">:: SCREENSHOTS</div><div class="content-box-body"><div class="gallery-grid"><div class="gal-item">PALLET TOWN<br>OPENING SCENE</div><div class="gal-item">CINNABAR LAB<br>THE DISCOVERY</div><div class="gal-item">MT. SILVER<br>FIRST CROSSING</div><div class="gal-item">NEW BARK TOWN<br>ARRIVAL</div><div class="gal-item">BURNED TOWER<br>INTERIOR</div><div class="gal-item">WHIRL ISLANDS<br>LUGIA ENCOUNTER</div><div class="gal-item">ECRUTEAK CITY<br>MORTY'S GYM</div><div class="gal-item">JOHTO ELITE FOUR<br>ENTRANCE</div></div></div></div>
+      <div class="content-box"><div class="content-box-header">:: CONCEPT ART</div><div class="content-box-body"><div class="gallery-grid"><div class="gal-item">ELENA<br>CHARACTER SHEET</div><div class="gal-item">THE WATCHER<br>DESIGN SKETCHES</div><div class="gal-item">FLAME THEOREM<br>DOCUMENT ART</div><div class="gal-item">KAEL<br>FINAL DESIGN</div></div><p style="margin-top:10px;color:#444;font-style:italic;">Add your screenshots and art to this section.</p></div></div>
+    </div>
+
+    <!-- CREDITS -->
+    <div id="page-credits" class="page">
+      <div class="page-title-bar"><span class="eyebrow">[ CREDITS ]</span><h1>CREDITS</h1></div>
+      <div class="retro-quote">"BLA BLA BLA BLA bla."<cite>— Developer Note</cite></div>
+      <div class="content-box"><div class="content-box-header">:: DEVELOPMENT</div><div class="content-box-body"><table class="cred-table"><tr><td>Story & Design</td><td>[Your Name Here]</td></tr><tr><td>Scripting</td><td>[Your Name Here]</td></tr><tr><td>Map Design</td><td>[Your Name Here]</td></tr><tr><td>Music</td><td>[Composer Name]</td></tr><tr><td>Sprite Work</td><td>[Spriter Name]</td></tr></table></div></div>
+      <div class="content-box"><div class="content-box-header">:: TOOLS & COMMUNITY</div><div class="content-box-body"><table class="cred-table"><tr><td>Advance Map</td><td>Map editing</td></tr><tr><td>XSE (HackMew)</td><td>Event scripting</td></tr><tr><td>FLIPS</td><td>Patch creation</td></tr><tr><td>mGBA</td><td>Testing & emulation</td></tr><tr><td>PokeCommunity Forums</td><td>Tutorials, support, inspiration</td></tr><tr><td>pret team</td><td>Pokemon FireRed disassembly</td></tr><tr><td>Game Freak</td><td>For making the game worth modding</td></tr></table></div></div>
+      <div class="footer">GROWING FIRE IS A FAN WORK &nbsp;|&nbsp; NOT AFFILIATED WITH NINTENDO, GAME FREAK, OR THE POKEMON COMPANY<br>NO PROFIT IS MADE FROM THIS PROJECT &nbsp;|&nbsp; <span>GROWING FIRE</span></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PLAYER -->
+<div class="player">
+  <div class="player-winamp">♪ PLAYER</div>
+  <div class="player-display"><div class="player-track-title" id="pt-title">Pallet Town (Growing Fire Arrange)</div><div class="player-track-sub" id="pt-sub">KANTO — TRACK 01/08</div></div>
+  <div class="player-controls"><button class="pctrl" id="btn-prev">|◀</button><button class="pctrl" id="btn-play">▶</button><button class="pctrl" id="btn-next">▶|</button></div>
+  <div class="progress-wrap"><div class="retro-progress" id="prog-bar"><div class="retro-fill" id="prog-fill"></div></div><div class="time-row"><span id="t-cur">0:00</span><span id="t-tot">3:24</span></div></div>
+  <div class="vol-wrap"><span>VOL</span><div class="retro-vol" id="vol-bar"><div class="retro-vol-fill" id="vol-fill"></div></div></div>
+  <button class="pl-toggle-btn" id="pl-btn">PLAYLIST ▴</button>
+</div>
+<div class="pl-popup" id="pl-popup"><div class="pl-header">:: GROWING FIRE — SOUNDTRACK</div></div>
+
+<script>
+const storyActs=[
+  {num:'01',title:'The Severance',text:'Kanto and Johto were once connected — politically, economically, culturally. Trainers crossed freely, Pokémon from both sides shared the same roads, and the League operated as a unified institution. That era ended with the Severance. Giovanni, leader of the Kanto Council and a figure publicly rehabilitated from his criminal past, pushed through a sweeping policy he called "purification." His argument was simple and coldly persuasive: Johto\'s culture — built around luck, myth, and legendary creatures — bred weakness. Kanto\'s future, he insisted, lay in structure, technology, and strength. The Magnet Train was rerouted. The S.S. Anne\'s cross-regional routes were shut down. The mountain passes were closed to cross-border traffic. Johto-native Pokémon were reclassified as illegal imports. And the Pokéball specifications were quietly redesigned — engineered to reject any species not recognized as Kanto-native. If you threw one at a Marill or a Sentret, you\'d get a cold system message: "Kanto-Spec Ball failed to recognize the local lifeform. Capture blocked by Regional Protocol.'},
+  {num:'02',title:'The Wayward',text:'The roads didn\'t close quietly. A group called the Wayward appeared not long after the Severance — scattered, disorganized at first, then increasingly coordinated. The official story, broadcast from every Pokémon Center and posted on every gym door, was that they were protectors: guardians who defends the new order by checking in on civilians and trainers that appear to be suspicious. What the posters didn\'t say was that the Wayward were mostly refugees — Johto residents and Kanto sympathizers displaced when the borders closed. They weren\'t blocking the roads originaly. They were being hunted at the roadblocks and flee into Kanto. Some of them still carried Johto Pokémons — which made every encounter with them technically illegal under Regional Protocol. What is still isn\'t clear is why don\'t the Wayward breaking their silent about their past, or why they don\'t just say "hey we\'re from Johto and we want to go home" instead of "we\'re protectors here to help you". Maybe they were afraid of being turned away at the border. Maybe they wanted to avoid confrontation with the Kanto authorities. Maybe they thought that by presenting themselves as protectors, they could gain some legitimacy and support from the Kanto public. Or maybe they just wanted to hide their true identity and intentions for some other reason.'},
+  {num:'03',title:'Guardians of the Severance',text:'The Kanto Gym Leaders had a new title. Their types had shifted in a direction that felt deliberate — Steel, Electric, Dark. The old regional diversity that once defined the League had been replaced by an aesthetic of cold efficiency. They weren\'t just trainers anymore. They were the public face of Giovanni\'s new order.Giovanni himself sat above them — the civic patriarch who had \"saved\" Kanto from foreign dependency. He had, by all accounts, kept his word about leaving behind his old criminal enterprise. Nobody looked too closely at what had replaced it.'},
+  {num:'04',title:'Zeno',text:'You meet him early. Quiet, thoughtful, always on foot. A soft-spoken wandering philosopher-like who seems to appear at key moments on your journey — offering you key items that help you to proceed in your journy (HMs replacments) as rewards for winning him in battels. He talks about walking as a form of discipline. About how the modern world made things too easy, and how convenience was a slow kind of death. After you clear the Kanto Elite Four, you find out what Zeno actually did. The transportation network wasn\'t destroyed by the Wayward. He had done it. Personally. With Giovanni\'s early cooperation. He wanted to force every trainer to walk Kanto the long way — no Flying, no shortcuts. His logic was that by removing the easy routes, he had given something back: presence, endurance, mastery. He wasn\'t wrong in the way that purely cynical people are wrong. He believed it completely. That was the most unsettling part.'},
+  {num:'05',title:'The S.S. Aqua',text:'Your ticket comes after defeating the Kanto Elite Four. When you board, you find you aren\'t traveling alone. Brock, Misty, and Surge are on deck — but they\'re off-duty. No battle stances. You can\'t fight them here. They\'re traveling as private citizens, going to see the region they helped isolate. The ship has a kind of quiet strangeness to it: Kanto\'s official enforcers, wandering toward the border they enforced. You dock at Olivine. The gym leaders scatter into the city like tourists. A sailor finds you before you go. Professor Elm — New Bark Town, east of here — has heard what happened in Kanto. He\'s granting you with 5 JohtoBalls and says Elm also said he \"has something for you in his lab\" that he wish to grant you in person. That\'s all the man says before he goes back to unloading cargo.'},
+  {num:'06',title:'The Long Walk',text:'The routes between Olivine and New Bark are open but hostile in their own way. Wild Pokémon are Johto-native, levels 10 to 30, and your Kanto Balls won\'t touch any of them. Just the ones you got from Elm can serve you with catching them. The gyms are locked. Trainers on the road won\'t battle a stranger — especially one who arrived on the same ship as the Kanto Leaders. People here know about the Wayward, and they don\'t like them either. They don\'t distinguish much between Kanto\' region and Kanto people. You are about to take the longest road you have been taking so far - Olivine→ Ecruteak→ Violet City→ Cherrygrove→ New Bark. It\'s a long walk, but it\'s the only way in. You have no choice but to face Johto on its own terms.'},
+  {num:'07',title:'New Bark Town',text:'Your new rival is already outside the lab when you arrive. She watched the Kanto Leaders wander through Olivine. She knows who you are. She is not impressed. She offers a battle before she offers a conversation, and her team — Tyranitar, Feraligatr and many more — is well past level 55. She sets a great battle. She lets you fall back on your Kanto team if you want. That\'s not the point. The point is that you came here carrying a foreign Pokémons like it was an acceptable practice, and she is calling you out for that.'},
+  {num:'08',title:'The Gym Leaders Arrangement',text:'The Johto gym leaders had their own arrangement. They had been smuggling Kanto Pokémon into Johto for their own private use — possible only because the Wayward had helped them. The same organization that the people of Kanto conidered as the unofficial border control, had been running an underground network that let Johto\'s leaders maintain something Kanto trainers no longer had: access to both sides. Your new rival is Elm\'s daughter. Her mother is Johto\'s missing Female Champion. She uses both facts like weapons — telling every gym leader, personally, that if they don\'t cooperate she will contact her mother, who has the authority to strip their positions. The gyms close until further notice. She believes Elm didn\'t know. She runs to his lab to tell him. She invites you to follow if you want the gyms to reopen.'},
+  {num:'09',title:'The Real Story',text:'At the lab, Elm is already trying to calm his daughter. He tells her the gym leaders walked into a trap. The Wayward had approached the Johto Leaders with a peace offer. While the gym leaders were on the S.S. Aqua sailing to Johto to shake hands with Kanto\'s establishment, Wayward operatives were taking over every Kanto gym. Now all of Kanto\'s gyms are occupied. The people of Kanto think it was a Johto setup. The people of Johto never imagened the Wayward were double-agents. Peace is further away than it\'s ever been. Outside the lab, Zeno is waiting to battle you again and he is stronger then ever. Before you are starting the battle, Elm comes out. He and Zeno have history. Elm knew Zeno\'s parents closely. He hasn\'t seen Zeno since he was very young. The conversation they need to have is private. Your new rival wants to stay. Elm tells her no, and means it in a way she hasn\'t heard before. Before they leave together Zeno grants you with the rest of the Johto HMs so the whole region is open to you. He tells you to train hard, because you\'ll need it.'},
+  {num:'10',title:'Oak Calls. You Go Back.',text:'When getting in into Oak labs, he start telling you what happened while you where away - Giovanni had stayed in Kanto while the others boarded the S.S. Aqua. He told everyone it was to guard the region. It was Giovanni\'s suggestion that he stay behind, and the leaders had believed it. He lied. There was nothing to guard. Giovanni needed the rest out of the way while the gym occupations were finalized. Giovanni had promised, when he ran for Council leadership, to leave his criminal past behind. He had kept that promise, technically. He just built a new operation from scratch — using the Wayward\'s network to smuggle Kanto Pokémon into Johto, maintaining the cross-regional trade in exactly the way he had publicly outlawed. The gyms are all occupied now, Oak tells you. The new leaders are Waywards. They\'re as well-trained as the originals — you can beat them. But they won\'t fight anyone who doesn\'t have Johto Pokémon on their team. That\'s their condition. At this point, both regions are fully open. You have all the HMs. You can train your Johto catches anywhere in either region and return to Kanto when you\'re ready. Your new rival is in the lab doorway. She heard the whole conversation. She wishes you luck. With Elm gone, she\'s staying in New Bark to keep watch. Before you leave, she brings you inside and asks you to pick a Johto Pokemon to start with — Phanpy, Slugma, or Chinchou. The New Johto Generation, all at Level 10.'},
+  {num:'11',title:'A New Team',text:'In order to challange the new gym leaders, you need to build a new team. Your Kanto Pokémon are still with you, but they can\'t battle in the gyms anymore. You have to catch and train Johto Pokémon to compete. The new gym leaders are tough, and they\'re all using a Johto-Kanto mixed teams. You have to adapt to the new meta and find the right combinations of Pokémon and moves to take them down. It\'s a fresh start, but it\'s also a big challenge. You have to prove yourself all over again in this new region. Elm is calling you right after you leave Oak\'s lab. Altough gyms are closed, NPCs are willing to battle again since their are no gyms to train at.'},
+  {num:'12',title:'To be Continued',text:'...'}
+];
+let currentStorySlide=0;
+function updateStorySlide(){const act=storyActs[currentStorySlide];document.getElementById('slide-act-num').textContent='ACT '+act.num;document.getElementById('slide-act-title').textContent=act.title;document.getElementById('slide-act-text').textContent=act.text;document.getElementById('slide-index').textContent=currentStorySlide+1;document.getElementById('slide-total').textContent=storyActs.length;}
+function nextStorySlide(){if(currentStorySlide<storyActs.length-1){currentStorySlide++;updateStorySlide();}}
+function prevStorySlide(){if(currentStorySlide>0){currentStorySlide--;updateStorySlide();}}
+const tracks=[{title:"Pallet Town (Growing Fire Arrange)",sub:"KANTO — TRACK 01/08",dur:"3:24"},{title:"Route 1 — Departure",sub:"KANTO — TRACK 02/08",dur:"2:58"},{title:"Cinnabar Lab — The Discovery",sub:"KANTO — TRACK 03/08",dur:"4:11"},{title:"Mt. Silver — Threshold",sub:"KANTO — TRACK 04/08",dur:"5:02"},{title:"New Bark Town — The West Wind",sub:"JOHTO — TRACK 05/08",dur:"3:37"},{title:"Ecruteak — The Towers Remember",sub:"JOHTO — TRACK 06/08",dur:"4:28"},{title:"Whirl Islands — Deep Current",sub:"JOHTO — TRACK 07/08",dur:"6:14"},{title:"Epilogue — The Growing Fire",sub:"JOHTO — TRACK 08/08",dur:"5:50"}];
+let cur=0,playing=false,prog=0,iv=null;
+const pTitle=document.getElementById('pt-title'),pSub=document.getElementById('pt-sub'),pFill=document.getElementById('prog-fill'),tCur=document.getElementById('t-cur'),tTot=document.getElementById('t-tot'),plPop=document.getElementById('pl-popup'),btnPlay=document.getElementById('btn-play');
+function parseDur(s){const[m,sc]=s.split(':').map(Number);return m*60+sc;}
+function fmtTime(s){return Math.floor(s/60)+':'+(s%60).toString().padStart(2,'0');}
+function buildPL(){tracks.forEach((t,i)=>{const d=document.createElement('div');d.className='pl-row'+(i===0?' active':'');d.innerHTML=`<div class="pl-n">${String(i+1).padStart(2,'0')}</div><div class="pl-t">${t.title}</div><div class="pl-d">${t.dur}</div>`;d.onclick=()=>selectTrack(i);plPop.appendChild(d);});}
+function selectTrack(i){cur=i;prog=0;pTitle.textContent=tracks[i].title;pSub.textContent=tracks[i].sub;tTot.textContent=tracks[i].dur;tCur.textContent='0:00';pFill.style.width='0%';document.querySelectorAll('.pl-row').forEach((el,idx)=>el.classList.toggle('active',idx===i));if(playing)startProg();}
+function startProg(){stopProg();const total=parseDur(tracks[cur].dur);iv=setInterval(()=>{prog++;if(prog>=total){prog=0;selectTrack((cur+1)%tracks.length);return;}pFill.style.width=(prog/total*100)+'%';tCur.textContent=fmtTime(prog);},1000);}
+function stopProg(){if(iv){clearInterval(iv);iv=null;}}
+btnPlay.onclick=()=>{playing=!playing;btnPlay.textContent=playing?'⏸':'▶';btnPlay.classList.toggle('play-active',playing);playing?startProg():stopProg();};
+document.getElementById('btn-next').onclick=()=>selectTrack((cur+1)%tracks.length);
+document.getElementById('btn-prev').onclick=()=>{if(prog>3){prog=0;pFill.style.width='0%';tCur.textContent='0:00';}else selectTrack((cur-1+tracks.length)%tracks.length);};
+document.getElementById('prog-bar').onclick=function(e){const r=this.getBoundingClientRect(),pct=(e.clientX-r.left)/r.width,total=parseDur(tracks[cur].dur);prog=Math.floor(pct*total);pFill.style.width=(pct*100)+'%';tCur.textContent=fmtTime(prog);};
+document.getElementById('vol-bar').onclick=function(e){const r=this.getBoundingClientRect(),pct=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));document.getElementById('vol-fill').style.width=(pct*100)+'%';};
+document.getElementById('pl-btn').onclick=()=>{plPop.classList.toggle('open');document.getElementById('pl-btn').textContent=plPop.classList.contains('open')?'PLAYLIST ▾':'PLAYLIST ▴';};
+function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById('page-'+id).classList.add('active');if(btn)btn.classList.add('active');window.scrollTo(0,0);if(id==='storyline'){document.getElementById('spoiler-alert-modal').style.display='flex';document.getElementById('story-slideshow').style.display='none';}}
+try{const s=parseInt(localStorage.getItem('gf_hits')||'4721')+Math.floor(Math.random()*3);localStorage.setItem('gf_hits',s);document.getElementById('hit-counter').textContent=s.toString().padStart(6,'0');}catch(e){}
+buildPL();
+const chatMessages=document.getElementById('chat-messages'),chatInput=document.getElementById('chat-input'),chatSend=document.getElementById('chat-send'),chatResetBtn=document.getElementById('chat-reset-btn');
+let chatHistory=JSON.parse(localStorage.getItem('gf_chat')||'[]');
+let currentUser=localStorage.getItem('gf_user')||null;
+const CHAT_DURATION=86400000;const RESET_COOLDOWN=86400000;
+function checkAndClearOldChat(){const lastChatTime=parseInt(localStorage.getItem('gf_chat_time')||Date.now());if(Date.now()-lastChatTime>CHAT_DURATION){chatHistory=[];localStorage.setItem('gf_chat','[]');localStorage.setItem('gf_chat_time',Date.now());}}
+function updateResetButtonState(){const lastReset=parseInt(localStorage.getItem('gf_user_reset_time')||0);const now=Date.now();const timeSinceReset=now-lastReset;const canReset=timeSinceReset>=RESET_COOLDOWN;if(chatResetBtn){chatResetBtn.disabled=!canReset;if(!canReset){const timeLeft=Math.ceil((RESET_COOLDOWN-timeSinceReset)/1000);const hours=Math.floor(timeLeft/3600);const mins=Math.floor((timeLeft%3600)/60);chatResetBtn.title=`Reset locked (${hours}h ${mins}m remaining)`;chatResetBtn.textContent=`↻ ${hours}h${mins}m`;}else{chatResetBtn.title='Reset your name (once per 24 hours)';chatResetBtn.textContent='Username Change';}}}
+function resetUserName(){const lastReset=parseInt(localStorage.getItem('gf_user_reset_time')||0);if(Date.now()-lastReset<RESET_COOLDOWN){alert('You can only reset your name once per 24 hours!');updateResetButtonState();return;}currentUser=null;localStorage.removeItem('gf_user');localStorage.setItem('gf_user_reset_time',Date.now());updateResetButtonState();showNamePicker();}
+function displayChat(){chatMessages.innerHTML='';chatHistory.forEach(msg=>{const d=document.createElement('div');d.className='chat-message';d.innerHTML=`<div class="chat-message-user">${msg.user}:</div><div class="chat-message-text">${msg.text}</div>`;chatMessages.appendChild(d);});chatMessages.scrollTop=chatMessages.scrollHeight;}
+function showNamePicker(){const modal=document.getElementById('name-picker-modal');if(modal){modal.classList.add('active');setTimeout(()=>{const input=document.getElementById('name-picker-input');if(input)input.focus();},100);}}
+function setUserName(){const nameInput=document.getElementById('name-picker-input');if(!nameInput)return;const name=nameInput.value.trim();if(!name){alert('Please enter a name');return;}if(name.toLowerCase()==='tazzor'){alert('That name is reserved for the developer. Choose another name.');nameInput.value='';nameInput.focus();return;}currentUser=name;localStorage.setItem('gf_user',name);const modal=document.getElementById('name-picker-modal');if(modal)modal.classList.remove('active');displayChat();}
+function addMessage(){if(!currentUser){showNamePicker();return;}const txt=chatInput.value.trim();if(!txt)return;const msg={user:currentUser,text:txt};chatHistory.push(msg);if(chatHistory.length>30)chatHistory.shift();localStorage.setItem('gf_chat',JSON.stringify(chatHistory));if(!localStorage.getItem('gf_chat_time'))localStorage.setItem('gf_chat_time',Date.now());chatInput.value='';displayChat();}
+setTimeout(()=>{checkAndClearOldChat();const btn=document.getElementById('name-picker-btn');if(btn)btn.onclick=setUserName;const input=document.getElementById('name-picker-input');if(input)input.addEventListener('keypress',e=>{if(e.key==='Enter')setUserName();});if(chatSend)chatSend.onclick=addMessage;if(chatInput)chatInput.addEventListener('keypress',e=>{if(e.key==='Enter')addMessage();});if(chatResetBtn)chatResetBtn.onclick=resetUserName;const proceedBtn=document.getElementById('spoiler-proceed-btn');if(proceedBtn)proceedBtn.onclick=()=>{document.getElementById('spoiler-alert-modal').style.display='none';document.getElementById('story-slideshow').style.display='block';updateStorySlide();};const prevBtn=document.getElementById('slide-prev');if(prevBtn)prevBtn.onclick=prevStorySlide;const nextBtn=document.getElementById('slide-next');if(nextBtn)nextBtn.onclick=nextStorySlide;if(!currentUser)showNamePicker();displayChat();updateResetButtonState();setInterval(updateResetButtonState,60000);},100);</script>
+<div class="name-picker-modal" id="name-picker-modal">
+  <div class="name-picker-box">
+    <div class="name-picker-title">CHOOSE YOUR NAME</div>
+    <input type="text" class="name-picker-input" id="name-picker-input" placeholder="enter your name..." maxlength="20">
+    <button class="name-picker-btn" id="name-picker-btn">JOIN CHAT</button>
+  </div>
+</div>
+</body>
+</html>
